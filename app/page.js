@@ -19,24 +19,98 @@ import {
   Cpu,
   Layers,
   Server,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import ScrollProgress from "./components/ScrollProgress";
 import AnimatedNumber from "./components/AnimatedNumber";
+import RadialGauge from "./components/RadialGauge";
+import MagneticButton from "./components/MagneticButton";
 
 // Navigation Component
 function Navigation() {
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+  const [logoClicks, setLogoClicks] = useState(0);
+  const [showEasterEgg, setShowEasterEgg] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+
+      // Detect active section
+      const sections = ["about", "expertise", "experience", "skills", "contact"];
+      const scrollPosition = window.scrollY + 100;
+
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const offsetTop = element.offsetTop;
+          const offsetBottom = offsetTop + element.offsetHeight;
+
+          if (scrollPosition >= offsetTop && scrollPosition < offsetBottom) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
+
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Konami Code Easter Egg
+  useEffect(() => {
+    const konamiCode = [
+      "ArrowUp",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowLeft",
+      "ArrowRight",
+      "b",
+      "a",
+    ];
+    let konamiIndex = 0;
+
+    const handleKeyDown = (e) => {
+      if (e.key === konamiCode[konamiIndex]) {
+        konamiIndex++;
+        if (konamiIndex === konamiCode.length) {
+          setShowEasterEgg(true);
+          setTimeout(() => setShowEasterEgg(false), 3000);
+          konamiIndex = 0;
+        }
+      } else {
+        konamiIndex = 0;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handleLogoClick = () => {
+    const newCount = logoClicks + 1;
+    setLogoClicks(newCount);
+
+    if (newCount === 5) {
+      alert("🎉 You found the secret! You've clicked the logo 5 times!");
+      setLogoClicks(0);
+    }
+  };
 
   const navItems = ["About", "Expertise", "Experience", "Skills", "Contact"];
 
   return (
     <nav
+      role="navigation"
+      aria-label="Main navigation"
       style={{
         position: "fixed",
         top: 0,
@@ -59,43 +133,237 @@ function Navigation() {
           alignItems: "center",
         }}
       >
-        <a
+        <motion.a
           href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleLogoClick();
+          }}
           style={{
             fontFamily: "'Playfair Display', serif",
             fontSize: "1.5rem",
             fontWeight: 700,
             color: "var(--text-primary)",
             textDecoration: "none",
+            cursor: "pointer",
+            position: "relative",
           }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
         >
           Ahmet Bombaci
-        </a>
+          {logoClicks > 0 && logoClicks < 5 && (
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              style={{
+                position: "absolute",
+                top: "-8px",
+                right: "-12px",
+                background: "var(--accent-primary)",
+                color: "white",
+                borderRadius: "50%",
+                width: "20px",
+                height: "20px",
+                fontSize: "0.7rem",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontFamily: "Inter",
+              }}
+            >
+              {logoClicks}
+            </motion.span>
+          )}
+        </motion.a>
 
+        {/* Konami Code Easter Egg */}
+        {showEasterEgg && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            style={{
+              position: "fixed",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              background: "var(--accent-primary)",
+              color: "white",
+              padding: "2rem 3rem",
+              borderRadius: "12px",
+              fontSize: "1.5rem",
+              fontWeight: 700,
+              zIndex: 1001,
+              boxShadow: "var(--shadow-lg)",
+              textAlign: "center",
+            }}
+          >
+            🎮 Konami Code Activated! 🎮
+            <div style={{ fontSize: "1rem", marginTop: "0.5rem" }}>
+              You're a true gamer!
+            </div>
+          </motion.div>
+        )}
+
+        {/* Desktop Navigation */}
         <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-          {navItems.map((item) => (
-            <a
+          {navItems.map((item) => {
+            const isActive = activeSection === item.toLowerCase();
+            return (
+              <a
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                style={{
+                  color: isActive ? "var(--accent-primary)" : "var(--text-secondary)",
+                  textDecoration: "none",
+                  fontSize: "0.9rem",
+                  fontWeight: isActive ? 600 : 500,
+                  transition: "all 0.2s ease",
+                  position: "relative",
+                  paddingBottom: "0.25rem",
+                }}
+                onMouseEnter={(e) =>
+                  (e.target.style.color = "var(--accent-primary)")
+                }
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    e.target.style.color = "var(--text-secondary)";
+                  }
+                }}
+              >
+                {item}
+                {isActive && (
+                  <motion.div
+                    layoutId="activeSection"
+                    style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      height: "2px",
+                      background: "var(--accent-primary)",
+                    }}
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </a>
+            );
+          })}
+        </div>
+
+        {/* Mobile Menu Button */}
+        <motion.button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenuOpen}
+          style={{
+            display: "none",
+            background: "none",
+            border: "none",
+            color: "var(--text-primary)",
+            cursor: "pointer",
+            padding: "0.5rem",
+          }}
+          whileTap={{ scale: 0.9 }}
+          className="mobile-menu-btn"
+        >
+          <motion.div
+            animate={mobileMenuOpen ? "open" : "closed"}
+            style={{ display: "flex", flexDirection: "column", gap: "4px" }}
+          >
+            <motion.div
+              variants={{
+                closed: { rotate: 0, y: 0 },
+                open: { rotate: 45, y: 8 },
+              }}
+              style={{
+                width: "24px",
+                height: "2px",
+                background: "var(--text-primary)",
+              }}
+            />
+            <motion.div
+              variants={{
+                closed: { opacity: 1 },
+                open: { opacity: 0 },
+              }}
+              style={{
+                width: "24px",
+                height: "2px",
+                background: "var(--text-primary)",
+              }}
+            />
+            <motion.div
+              variants={{
+                closed: { rotate: 0, y: 0 },
+                open: { rotate: -45, y: -8 },
+              }}
+              style={{
+                width: "24px",
+                height: "2px",
+                background: "var(--text-primary)",
+              }}
+            />
+          </motion.div>
+        </motion.button>
+      </div>
+
+      {/* Mobile Menu Overlay */}
+      <motion.div
+        initial={false}
+        animate={{
+          opacity: mobileMenuOpen ? 1 : 0,
+          pointerEvents: mobileMenuOpen ? "auto" : "none",
+        }}
+        transition={{ duration: 0.3 }}
+        style={{
+          position: "fixed",
+          top: "70px",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: "rgba(255, 255, 255, 0.98)",
+          backdropFilter: "blur(10px)",
+          zIndex: 99,
+          display: "none",
+        }}
+        className="mobile-menu-overlay"
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            padding: "2rem",
+            gap: "1.5rem",
+          }}
+        >
+          {navItems.map((item, i) => (
+            <motion.a
               key={item}
               href={`#${item.toLowerCase()}`}
-              style={{
-                color: "var(--text-secondary)",
-                textDecoration: "none",
-                fontSize: "0.9rem",
-                fontWeight: 500,
-                transition: "color 0.2s ease",
+              onClick={() => setMobileMenuOpen(false)}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{
+                opacity: mobileMenuOpen ? 1 : 0,
+                x: mobileMenuOpen ? 0 : -20,
               }}
-              onMouseEnter={(e) =>
-                (e.target.style.color = "var(--accent-primary)")
-              }
-              onMouseLeave={(e) =>
-                (e.target.style.color = "var(--text-secondary)")
-              }
+              transition={{ duration: 0.3, delay: i * 0.1 }}
+              style={{
+                fontSize: "1.5rem",
+                fontWeight: 600,
+                color:
+                  activeSection === item.toLowerCase()
+                    ? "var(--accent-primary)"
+                    : "var(--text-primary)",
+                textDecoration: "none",
+              }}
             >
               {item}
-            </a>
+            </motion.a>
           ))}
         </div>
-      </div>
+      </motion.div>
     </nav>
   );
 }
@@ -131,6 +399,7 @@ function Hero() {
     >
       <motion.div style={{ opacity }} className="container">
         <div
+          className="hero-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
@@ -293,7 +562,8 @@ function Hero() {
             >
               <img
                 src="/profile.jpg"
-                alt="Ahmet Bombaci"
+                alt="Ahmet Bombaci - Staff Software Engineer and GenAI Consultant"
+                loading="eager"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -326,6 +596,7 @@ function About() {
         </div>
 
         <div
+          className="about-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "2fr 1fr",
@@ -334,7 +605,11 @@ function About() {
           }}
         >
           <div>
-            <p
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
               style={{
                 fontSize: "1.15rem",
                 color: "var(--text-secondary)",
@@ -344,17 +619,28 @@ function About() {
             >
               I'm a Staff Software Engineer with over 15 years of experience
               building scalable backend systems and APIs across healthcare,
-              travel, and financial technology. From processing 1M+ daily
-              healthcare transactions at{" "}
+              travel, and financial technology. From processing{" "}
+              <strong style={{ color: "var(--accent-primary)" }}>
+                <AnimatedNumber value={1} suffix="M+" />
+              </strong>{" "}
+              daily healthcare transactions at{" "}
               <strong style={{ color: "var(--text-primary)" }}>
                 Collective Health
               </strong>{" "}
-              to building 10,000+ TPS reservation systems at{" "}
+              to building{" "}
+              <strong style={{ color: "var(--accent-primary)" }}>
+                <AnimatedNumber value={10} suffix="K+" />
+              </strong>{" "}
+              TPS reservation systems at{" "}
               <strong style={{ color: "var(--text-primary)" }}>Amadeus</strong>,
               I've consistently delivered high-impact solutions at scale.
-            </p>
+            </motion.p>
 
-            <p
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
               style={{
                 fontSize: "1.15rem",
                 color: "var(--text-secondary)",
@@ -369,9 +655,13 @@ function About() {
               compliance-critical applications. I'm passionate about the
               intersection of AI and regulated industries — where accuracy isn't
               optional.
-            </p>
+            </motion.p>
 
-            <p
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
               style={{
                 fontSize: "1.15rem",
                 color: "var(--text-secondary)",
@@ -380,7 +670,7 @@ function About() {
             >
               What energizes me: complex data problems, clean API design,
               mentoring engineers, and building systems that actually matter.
-            </p>
+            </motion.p>
           </div>
 
           <div>
@@ -594,6 +884,7 @@ function Expertise() {
         </div>
 
         <div
+          className="expertise-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(2, 1fr)",
@@ -676,6 +967,12 @@ function Expertise() {
 
 // Experience Section
 function Experience() {
+  const [expandedCard, setExpandedCard] = useState(null);
+
+  const toggleCard = (index) => {
+    setExpandedCard(expandedCard === index ? null : index);
+  };
+
   const experiences = [
     {
       company: "AI46",
@@ -685,10 +982,18 @@ function Experience() {
       description:
         "Building RAG pipelines for document processing and compliance automation. Evaluating LLM providers for enterprise use cases.",
       highlights: [
-        "Built production RAG pipelines reducing document review time by 70%",
+        <>Built production RAG pipelines reducing document review time by <strong style={{ color: "var(--accent-primary)" }}><AnimatedNumber value={70} suffix="%" /></strong></>,
         "Implemented human-in-the-loop validation for compliance-critical decisions",
         "Created evaluation frameworks for hallucination detection and mitigation",
       ],
+      expandedDetails: {
+        techStack: ["Python", "LangChain", "OpenAI API", "Anthropic Claude", "Vector DBs", "FastAPI"],
+        achievements: [
+          "Designed RAG architecture with 95% accuracy in document retrieval",
+          "Built custom evaluation suite for LLM response quality",
+          "Implemented cost-optimization strategies reducing API costs by 60%",
+        ],
+      },
     },
     {
       company: "Collective Health",
@@ -696,14 +1001,33 @@ function Experience() {
       period: "2018 – 2025",
       location: "Chicago, IL",
       duration: "6.5 years",
-      description:
-        "Built healthcare data platforms processing 1M+ eligibility and claims records daily with 99.9% accuracy.",
+      description: (
+        <>
+          Built healthcare data platforms processing{" "}
+          <strong style={{ color: "var(--accent-primary)" }}>
+            <AnimatedNumber value={1} suffix="M+" />
+          </strong>{" "}
+          eligibility and claims records daily with{" "}
+          <strong style={{ color: "var(--accent-primary)" }}>
+            <AnimatedNumber value={99.9} decimals={1} suffix="%" />
+          </strong>{" "}
+          accuracy.
+        </>
+      ),
       highlights: [
         "Led RabbitMQ-to-Kafka migration with zero downtime",
         "Designed HIPAA-compliant systems with comprehensive audit trails",
-        "Integrated with 10+ external healthcare vendors",
+        <>Integrated with <strong style={{ color: "var(--accent-primary)" }}><AnimatedNumber value={10} suffix="+" /></strong> external healthcare vendors</>,
         "Built production AI/ML solution using Vertex AI for intelligent search",
       ],
+      expandedDetails: {
+        techStack: ["Java", "Spring Boot", "Kafka", "PostgreSQL", "AWS", "Vertex AI", "Python"],
+        achievements: [
+          "Architected microservices handling EDI 834/835/837 transactions",
+          "Reduced data processing latency from minutes to seconds",
+          "Mentored 5+ engineers on system design and best practices",
+        ],
+      },
     },
     {
       company: "United Airlines",
@@ -713,10 +1037,18 @@ function Experience() {
       description:
         "Led team building enterprise applications and high-throughput notification systems.",
       highlights: [
-        "Designed platform processing 300K+ operational messages daily",
+        <>Designed platform processing <strong style={{ color: "var(--accent-primary)" }}><AnimatedNumber value={300} suffix="K+" /></strong> operational messages daily</>,
         "Built RESTful APIs integrating multiple enterprise systems",
         "Implemented MongoDB schemas optimized for high-read workloads",
       ],
+      expandedDetails: {
+        techStack: ["Java", "Spring Boot", "MongoDB", "Kafka", "AWS", "Docker"],
+        achievements: [
+          "Led team of 4 engineers through full SDLC",
+          "Designed notification system with 99.95% delivery rate",
+          "Implemented caching strategies reducing database load by 70%",
+        ],
+      },
     },
     {
       company: "Amadeus IT Services",
@@ -727,11 +1059,19 @@ function Experience() {
       description:
         "Led teams building ultra-low-latency reservation and payment systems for major airlines.",
       highlights: [
-        "Built systems handling 10,000+ TPS for mission-critical operations",
+        <>Built systems handling <strong style={{ color: "var(--accent-primary)" }}><AnimatedNumber value={10000} /></strong>+ TPS for mission-critical operations</>,
         "Integrated payment gateway APIs with PCI compliance",
         "Delivered Star Alliance integration across international teams",
         "Designed distributed systems spanning multiple data centers",
       ],
+      expandedDetails: {
+        techStack: ["Java", "Oracle", "Distributed Systems", "SOAP/REST", "Load Balancing"],
+        achievements: [
+          "Managed team of 8 engineers across London and Nice offices",
+          "Achieved 99.99% uptime for payment processing systems",
+          "Reduced average response time from 200ms to 50ms",
+        ],
+      },
     },
   ];
 
@@ -749,13 +1089,26 @@ function Experience() {
 
         <div style={{ maxWidth: "900px", margin: "0 auto" }}>
           {experiences.map((exp, i) => (
-            <div
+            <motion.div
               key={i}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
               style={{
                 marginBottom: "2.5rem",
               }}
             >
-              <div className="card" style={{ padding: "2rem" }}>
+              <motion.div
+                className="card"
+                style={{ padding: "2rem", cursor: "pointer" }}
+                whileHover={{
+                  y: -8,
+                  boxShadow: "var(--shadow-lg)",
+                  transition: { duration: 0.3 },
+                }}
+                onClick={() => toggleCard(i)}
+              >
                 <div
                   style={{
                     display: "flex",
@@ -779,30 +1132,39 @@ function Experience() {
                       {exp.role}
                     </p>
                   </div>
-                  <div style={{ textAlign: "right" }}>
-                    <div
-                      style={{
-                        fontSize: "0.9rem",
-                        color: "var(--text-secondary)",
-                        fontWeight: 500,
-                      }}
-                    >
-                      {exp.period}
+                  <div style={{ textAlign: "right", display: "flex", gap: "1rem", alignItems: "flex-start" }}>
+                    <div>
+                      <div
+                        style={{
+                          fontSize: "0.9rem",
+                          color: "var(--text-secondary)",
+                          fontWeight: 500,
+                        }}
+                      >
+                        {exp.period}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "0.85rem",
+                          color: "var(--text-muted)",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.5rem",
+                          justifyContent: "flex-end",
+                        }}
+                      >
+                        <MapPin size={14} />
+                        {exp.location}
+                        {exp.duration && ` · ${exp.duration}`}
+                      </div>
                     </div>
-                    <div
-                      style={{
-                        fontSize: "0.85rem",
-                        color: "var(--text-muted)",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                        justifyContent: "flex-end",
-                      }}
+                    <motion.div
+                      animate={{ rotate: expandedCard === i ? 180 : 0 }}
+                      transition={{ duration: 0.3 }}
+                      style={{ color: "var(--accent-primary)" }}
                     >
-                      <MapPin size={14} />
-                      {exp.location}
-                      {exp.duration && ` · ${exp.duration}`}
-                    </div>
+                      <ChevronDown size={24} />
+                    </motion.div>
                   </div>
                 </div>
 
@@ -825,8 +1187,12 @@ function Experience() {
                   }}
                 >
                   {exp.highlights.map((highlight, j) => (
-                    <li
+                    <motion.li
                       key={j}
+                      initial={{ opacity: 0, x: -10 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: 0.05 * j }}
                       style={{
                         display: "flex",
                         alignItems: "flex-start",
@@ -845,11 +1211,53 @@ function Experience() {
                         •
                       </span>
                       {highlight}
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
-              </div>
-            </div>
+
+                {/* Expanded Details */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    height: expandedCard === i ? "auto" : 0,
+                    opacity: expandedCard === i ? 1 : 0,
+                  }}
+                  transition={{ duration: 0.3 }}
+                  style={{ overflow: "hidden" }}
+                >
+                  {exp.expandedDetails && (
+                    <div style={{ marginTop: "1.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--border-color)" }}>
+                      <div style={{ marginBottom: "1.5rem" }}>
+                        <h4 style={{ fontSize: "0.9rem", fontWeight: 600, marginBottom: "0.75rem", color: "var(--text-primary)" }}>
+                          Tech Stack
+                        </h4>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                          {exp.expandedDetails.techStack.map((tech, k) => (
+                            <span key={k} className="tech-badge" style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}>
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 style={{ fontSize: "0.9rem", fontWeight: 600, marginBottom: "0.75rem", color: "var(--text-primary)" }}>
+                          Additional Achievements
+                        </h4>
+                        <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                          {exp.expandedDetails.achievements.map((achievement, k) => (
+                            <li key={k} style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem", color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+                              <span style={{ color: "var(--accent-primary)", marginTop: "0.3rem", fontWeight: "bold" }}>•</span>
+                              {achievement}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              </motion.div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -938,6 +1346,7 @@ function Skills() {
         </div>
 
         <div
+          className="skills-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",
@@ -945,7 +1354,20 @@ function Skills() {
           }}
         >
           {skillCategories.map((category, i) => (
-            <div key={i} className="card" style={{ padding: "1.5rem" }}>
+            <motion.div
+              key={i}
+              className="card"
+              style={{ padding: "1.5rem", cursor: "pointer" }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: i * 0.05 }}
+              whileHover={{
+                y: -4,
+                boxShadow: "var(--shadow-md)",
+                transition: { duration: 0.2 },
+              }}
+            >
               <div
                 style={{
                   display: "flex",
@@ -955,7 +1377,15 @@ function Skills() {
                   color: "var(--accent-primary)",
                 }}
               >
-                {category.icon}
+                <motion.div
+                  whileHover={{
+                    scale: 1.1,
+                    rotate: 5,
+                    transition: { duration: 0.3 },
+                  }}
+                >
+                  {category.icon}
+                </motion.div>
                 <h3
                   style={{
                     fontSize: "1rem",
@@ -968,22 +1398,33 @@ function Skills() {
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
                 {category.skills.map((skill, j) => (
-                  <span
+                  <motion.span
                     key={j}
                     className="tech-badge"
                     style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.3, delay: 0.1 + j * 0.03 }}
+                    whileHover={{ scale: 1.05 }}
                   >
                     {skill}
-                  </span>
+                  </motion.span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         {/* Education row */}
-        <div style={{ marginTop: "3rem" }}>
-          <div
+        <motion.div
+          style={{ marginTop: "3rem" }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <motion.div
             className="card"
             style={{
               padding: "2rem",
@@ -992,6 +1433,11 @@ function Skills() {
               alignItems: "center",
               flexWrap: "wrap",
               gap: "2rem",
+            }}
+            whileHover={{
+              y: -4,
+              boxShadow: "var(--shadow-md)",
+              transition: { duration: 0.2 },
             }}
           >
             <div>
@@ -1044,7 +1490,55 @@ function Skills() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+// Core Proficiency Section (with RadialGauges)
+function CoreProficiency() {
+  const coreSkills = [
+    { skill: "Backend Architecture", level: 95 },
+    { skill: "System Design", level: 92 },
+    { skill: "GenAI & LLMs", level: 88 },
+    { skill: "Healthcare Tech", level: 90 },
+    { skill: "Distributed Systems", level: 85 },
+    { skill: "Team Leadership", level: 87 },
+  ];
+
+  return (
+    <section style={{ background: "var(--bg-secondary)" }}>
+      <div className="container">
+        <div style={{ textAlign: "center", marginBottom: "4rem" }}>
+          <p className="section-label">Core Proficiency</p>
+          <h2 style={{ fontSize: "clamp(2rem, 4vw, 3rem)" }}>
+            Where I Excel
+          </h2>
+        </div>
+
+        <div
+          className="proficiency-grid"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            gap: "3rem",
+            maxWidth: "900px",
+            margin: "0 auto",
+          }}
+        >
+          {coreSkills.map((item, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
+            >
+              <RadialGauge skill={item.skill} level={item.level} />
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
@@ -1087,47 +1581,31 @@ function Contact() {
               flexWrap: "wrap",
             }}
           >
-            <motion.a
+            <MagneticButton
               href="mailto:ahmet@ai46.app"
               className="btn btn-primary"
-              whileHover={{ scale: 1.05, boxShadow: "var(--shadow-md)" }}
-              whileTap={{ scale: 0.95 }}
-              animate={{
-                boxShadow: [
-                  "0 2px 8px rgba(30, 64, 175, 0.15)",
-                  "0 2px 12px rgba(30, 64, 175, 0.25)",
-                  "0 2px 8px rgba(30, 64, 175, 0.15)",
-                ],
-              }}
-              transition={{
-                boxShadow: { duration: 2, repeat: Infinity },
-              }}
             >
               <Mail size={18} />
               ahmet@ai46.app
-            </motion.a>
-            <motion.a
+            </MagneticButton>
+            <MagneticButton
               href="https://www.linkedin.com/in/ahmet-bombaci/"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
             >
               <Linkedin size={18} />
               LinkedIn
-            </motion.a>
-            <motion.a
+            </MagneticButton>
+            <MagneticButton
               href="https://github.com/ahmetbombaci/"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
             >
               <Github size={18} />
               GitHub
-            </motion.a>
+            </MagneticButton>
           </div>
 
           <div
@@ -1196,16 +1674,22 @@ function Footer() {
 // Main Page Component
 export default function Home() {
   return (
-    <main>
+    <>
+      <a href="#main-content" className="skip-to-main">
+        Skip to main content
+      </a>
       <ScrollProgress />
       <Navigation />
-      <Hero />
-      <About />
-      <Expertise />
-      <Experience />
-      <Skills />
-      <Contact />
+      <main id="main-content">
+        <Hero />
+        <About />
+        <Expertise />
+        <Experience />
+        <Skills />
+        <CoreProficiency />
+        <Contact />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

@@ -216,6 +216,41 @@ h1, h2 {
   color: var(--accent-primary);
 }
 
+/* Accessibility - Focus Styles */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip to main content link */
+.skip-to-main {
+  position: absolute;
+  left: -9999px;
+  z-index: 999;
+  padding: 1rem 1.5rem;
+  background: var(--accent-primary);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-to-main:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --border-color: #000000;
+    --text-secondary: #000000;
+  }
+}
+
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -228,6 +263,12 @@ h1, h2 {
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  section {
+    padding: 80px 0;
+  }
+}
+
 @media (max-width: 768px) {
   section {
     padding: 60px 0;
@@ -235,5 +276,99 @@ h1, h2 {
 
   .container {
     padding: 0 16px;
+  }
+
+  h1 {
+    font-size: 2rem !important;
+  }
+
+  h2 {
+    font-size: 1.75rem !important;
+  }
+
+  h3 {
+    font-size: 1.25rem !important;
+  }
+
+  .btn {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
+  }
+
+  /* Mobile navigation */
+  nav > div > div:nth-child(2) {
+    display: none !important;
+  }
+
+  .mobile-menu-btn {
+    display: block !important;
+  }
+
+  .mobile-menu-overlay {
+    display: block !important;
+  }
+
+  /* Hero grid to single column */
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2rem !important;
+    text-align: center;
+  }
+
+  /* About grid to single column */
+  .about-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2rem !important;
+  }
+
+  /* Expertise grid to single column */
+  .expertise-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Skills grid to 2 columns */
+  .skills-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1rem !important;
+  }
+
+  /* Core proficiency grid to 2 columns */
+  .proficiency-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 2rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  section {
+    padding: 40px 0;
+  }
+
+  .container {
+    padding: 0 12px;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  nav {
+    padding: 0.75rem 1rem !important;
+  }
+
+  nav h1, nav a[href="#"] {
+    font-size: 1.25rem !important;
+  }
+
+  /* Stack all buttons vertically */
+  .hero-grid > div:first-child > div {
+    flex-direction: column;
+  }
+
+  /* Single column grids */
+  .skills-grid,
+  .proficiency-grid {
+    grid-template-columns: 1fr !important;
   }
 }
