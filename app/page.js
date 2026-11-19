@@ -425,7 +425,7 @@ function Hero() {
                 textTransform: "uppercase",
               }}
             >
-              Staff Software Engineer & GenAI Consultant
+              Senior Software Engineer at Zoro (Grainger)
             </motion.p>
 
             <h1
@@ -463,8 +463,8 @@ function Hero() {
                 lineHeight: 1.7,
               }}
             >
-              Building scalable systems at the intersection of healthcare,
-              compliance, and AI.
+              Building scalable APIs, data pipelines, and AI-powered tools for
+              e-commerce.
               <AnimatedNumber value={15} suffix="+" prefix=" " /> years of
               experience delivering high-impact solutions.
             </motion.p>
@@ -562,7 +562,7 @@ function Hero() {
             >
               <img
                 src="/profile.jpg"
-                alt="Ahmet Bombaci - Staff Software Engineer and GenAI Consultant"
+                alt="Ahmet Bombaci"
                 loading="eager"
                 style={{
                   width: "100%",
@@ -591,7 +591,7 @@ function About() {
           <h2
             style={{ fontSize: "clamp(2rem, 4vw, 3rem)", marginBottom: "2rem" }}
           >
-            Engineering Excellence Since 2006
+            Good Systems Make Hard Things Look Easy
           </h2>
         </div>
 
@@ -617,23 +617,13 @@ function About() {
                 lineHeight: 1.8,
               }}
             >
-              I'm a Staff Software Engineer with over 15 years of experience
-              building scalable backend systems and APIs across healthcare,
-              travel, and financial technology. From processing{" "}
+              I'm a Senior Software Engineer at{" "}
               <strong style={{ color: "var(--accent-primary)" }}>
-                <AnimatedNumber value={1} suffix="M+" />
-              </strong>{" "}
-              daily healthcare transactions at{" "}
-              <strong style={{ color: "var(--text-primary)" }}>
-                Collective Health
-              </strong>{" "}
-              to building{" "}
-              <strong style={{ color: "var(--accent-primary)" }}>
-                <AnimatedNumber value={10} suffix="K+" />
-              </strong>{" "}
-              TPS reservation systems at{" "}
-              <strong style={{ color: "var(--text-primary)" }}>Amadeus</strong>,
-              I've consistently delivered high-impact solutions at scale.
+                Zoro (Grainger)
+              </strong>
+              , where I build APIs and data pipelines for AI-powered e-commerce
+              and improve production reliability. I own design reviews and work
+              across teams to help engineers resolve development bottlenecks.
             </motion.p>
 
             <motion.p
@@ -648,13 +638,20 @@ function About() {
                 lineHeight: 1.8,
               }}
             >
-              Currently, I run{" "}
-              <strong style={{ color: "var(--accent-primary)" }}>AI46</strong>,
-              a GenAI consultancy where I build RAG pipelines, evaluate LLM
-              providers, and design human-in-the-loop workflows for
-              compliance-critical applications. I'm passionate about the
-              intersection of AI and regulated industries — where accuracy isn't
-              optional.
+              My background includes processing{" "}
+              <strong style={{ color: "var(--accent-primary)" }}>
+                <AnimatedNumber value={1} suffix="M+" />
+              </strong>{" "}
+              daily healthcare transactions at{" "}
+              <strong style={{ color: "var(--text-primary)" }}>
+                Collective Health
+              </strong>{" "}
+              and building{" "}
+              <strong style={{ color: "var(--accent-primary)" }}>
+                <AnimatedNumber value={10} suffix="K+" />
+              </strong>{" "}
+              TPS reservation systems at{" "}
+              <strong style={{ color: "var(--text-primary)" }}>Amadeus</strong>.
             </motion.p>
 
             <motion.p
@@ -668,8 +665,10 @@ function About() {
                 lineHeight: 1.8,
               }}
             >
-              What energizes me: complex data problems, clean API design,
-              mentoring engineers, and building systems that actually matter.
+              Through{" "}
+              <strong style={{ color: "var(--accent-primary)" }}>AI46</strong>,
+              I build RAG pipelines and human-in-the-loop workflows for
+              compliance-critical applications.
             </motion.p>
           </div>
 
@@ -975,6 +974,28 @@ function Experience() {
 
   const experiences = [
     {
+      company: "Zoro (Grainger)",
+      role: "Senior Software Engineer",
+      period: "March 2026 – Present",
+      description:
+        "Build e-commerce APIs and data pipelines, own design reviews, and help engineers across teams resolve development bottlenecks.",
+      highlights: [
+        "Published 1,000+ industry pages with AI-powered SEO content backed by Django APIs, PostgreSQL data models, and Airflow pipelines using BigQuery.",
+        "Improved organic traffic by approximately 20% with NLP-based keyword pluralization.",
+        "Migrated seven repositories to team-owned infrastructure with Terraform, Terragrunt, and Spacelift in collaboration with three engineering teams.",
+      ],
+      expandedDetails: {
+        techStack: [
+          "Python", "Django", "FastAPI", "Node.js", "TypeScript", "PostgreSQL",
+          "BigQuery", "GCP", "Terraform", "Airflow", "Gemini", "Vue.js",
+        ],
+        achievements: [
+          "Resolved Google Cloud Run memory leaks and fixed longstanding production defects.",
+          "Developing Review Synth, an AI-powered review summarization system using Gemini, Cloud Tasks, PostgreSQL, and asynchronous workers.",
+        ],
+      },
+    },
+    {
       company: "AI46",
       role: "Founder & GenAI Consultant",
       period: "2025 – Present",
@@ -1143,20 +1164,22 @@ function Experience() {
                       >
                         {exp.period}
                       </div>
-                      <div
-                        style={{
-                          fontSize: "0.85rem",
-                          color: "var(--text-muted)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.5rem",
-                          justifyContent: "flex-end",
-                        }}
-                      >
-                        <MapPin size={14} />
-                        {exp.location}
-                        {exp.duration && ` · ${exp.duration}`}
-                      </div>
+                      {exp.location && (
+                        <div
+                          style={{
+                            fontSize: "0.85rem",
+                            color: "var(--text-muted)",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.5rem",
+                            justifyContent: "flex-end",
+                          }}
+                        >
+                          <MapPin size={14} />
+                          {exp.location}
+                          {exp.duration && ` · ${exp.duration}`}
+                        </div>
+                      )}
                     </div>
                     <motion.div
                       animate={{ rotate: expandedCard === i ? 180 : 0 }}
@@ -1271,14 +1294,17 @@ function Skills() {
     {
       title: "Languages",
       icon: <Code2 size={20} />,
-      skills: ["Java", "Python", "TypeScript", "JavaScript", "Kotlin", "SQL"],
+      skills: ["Python", "TypeScript", "Java", "JavaScript", "Kotlin", "SQL"],
     },
     {
       title: "Frameworks",
       icon: <Layers size={20} />,
       skills: [
-        "Spring Boot",
+        "Django",
+        "FastAPI",
         "Node.js",
+        "Vue.js",
+        "Spring Boot",
         "NestJS",
         "React",
         "Next.js",
@@ -1290,6 +1316,8 @@ function Skills() {
       icon: <Database size={20} />,
       skills: [
         "PostgreSQL",
+        "BigQuery",
+        "Airflow",
         "MongoDB",
         "Kafka",
         "Redis",
@@ -1301,10 +1329,15 @@ function Skills() {
       title: "Cloud & DevOps",
       icon: <Cloud size={20} />,
       skills: [
+        "GCP",
+        "Cloud Run",
+        "Cloud Tasks",
+        "Terraform",
+        "Terragrunt",
+        "Spacelift",
         "AWS",
         "Kubernetes",
         "Docker",
-        "Terraform",
         "CI/CD",
         "Prometheus",
       ],
@@ -1313,6 +1346,8 @@ function Skills() {
       title: "AI/ML",
       icon: <Brain size={20} />,
       skills: [
+        "Gemini",
+        "NLP",
         "LangChain",
         "RAG Pipelines",
         "Vertex AI",

@@ -1,13 +1,13 @@
 import './globals.css'
 
 export const metadata = {
-  title: 'Ahmet Bombaci | Staff Software Engineer & GenAI Consultant',
-  description: 'Staff Software Engineer with 15+ years of experience building scalable systems at the intersection of healthcare, compliance, and AI. Currently running AI46, a GenAI consultancy.',
-  keywords: 'Software Engineer, GenAI, AI, Healthcare, Kafka, Java, Python, TypeScript, React, AWS, RAG, LLMs, Microservices',
+  title: 'Ahmet Bombaci | Senior Software Engineer at Zoro',
+  description: 'Senior Software Engineer at Zoro (Grainger) with 15+ years of experience building scalable APIs, data pipelines, and AI-powered applications.',
+  keywords: 'Software Engineer, Zoro, Python, Django, FastAPI, TypeScript, PostgreSQL, BigQuery, GCP, Terraform, Airflow, Gemini, GenAI, Healthcare, Kafka, Java, React, AWS, RAG, Microservices',
   authors: [{ name: 'Ahmet Bombaci' }],
   openGraph: {
-    title: 'Ahmet Bombaci | Staff Software Engineer & GenAI Consultant',
-    description: 'Building scalable systems at the intersection of healthcare, compliance, and AI',
+    title: 'Ahmet Bombaci | Senior Software Engineer at Zoro',
+    description: 'Building scalable APIs, data pipelines, and AI-powered tools for e-commerce.',
     type: 'website',
     locale: 'en_US',
   },
